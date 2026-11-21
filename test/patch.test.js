@@ -34,7 +34,7 @@ const preset = override?.config;
 test("the package declares the patch as its bundle layer", () => {
 	assert.equal(pkg.dsh?.bundle?.patch, "./cordis.patch.yml");
 	assert.ok(pkg.files?.includes("cordis.patch.yml"), "files must ship the patch");
-	assert.equal(pkg.version, "0.2.5");
+	assert.equal(pkg.version, "0.2.6");
 	assert.equal(pkg.dsh?.engines?.dsh, ">=0.2.1-rc.1 <0.3.0");
 });
 
@@ -97,6 +97,22 @@ test("the preset tracks the shipped cordis rows it has to keep in sync", () => {
 	// otherwise `dsh --dump-config` drift checks flag the row on every run.
 	const fsRow = preset.plugins.find((p) => p.id === "tool-fs");
 	assert.deepEqual(fsRow?.config, { applyPatch: false }, "tool-fs must mirror the shipped applyPatch:false");
+
+	// 0.2.6 sync: the shipped persona prefix now says the agent helps customize
+	// DSH itself, and tool-subagent-control carries interrupt:false.
+	const personaRow = preset.plugins.find((p) => p.id === "persona");
+	assert.equal(
+		personaRow?.config?.prefix,
+		"You are a coding agent powered by the {{model}} model. You help the user customize DeepSeek Harness itself.",
+		"persona must mirror the shipped prefix",
+	);
+	const delegationRow = preset.plugins.find((p) => p.id === "delegation");
+	const controlRow = delegationRow?.config?.find((p) => p.id === "tool-subagent-control");
+	assert.deepEqual(
+		controlRow?.config,
+		{ interrupt: false },
+		"tool-subagent-control must mirror the shipped interrupt:false",
+	);
 
 	const groups = preset.plugins.filter((p) => p.group === true).map((p) => p.id);
 	assert.deepEqual(groups.sort(), ["compaction", "delegation", "planning"]);

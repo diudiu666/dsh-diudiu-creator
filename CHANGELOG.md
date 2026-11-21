@@ -4,6 +4,18 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.6] — 2026-11-21
+
+### Changed
+
+- **自动维护：同步 DSH 上游 `cordis` 预设的两处漂移。**
+  - `persona` 的 `prefix` 补上上游新增的
+    “You help the user customize DeepSeek Harness itself.”（把助手定位为同时帮助用户定制 DSH 本身）；
+  - `delegation` 组内的 `tool-subagent-control` 补上上游新增的 `config.interrupt: false`。
+- 两处有意偏离保持不变：`tool-result-pruner` 阈值仍为 `4096 / 2048 / 1024`；
+  `skill-filesystem` 仍不带 `customSkillDirs`（技能根回落到默认目录）。
+- `test/patch.test.js` 增加上述两行的回归断言，并同步版本断言。
+
 ## [0.2.5] — 2026-11-09
 
 ### Fixed

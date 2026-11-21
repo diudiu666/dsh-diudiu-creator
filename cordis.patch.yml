@@ -11,10 +11,14 @@
 #      才能自动接上 dsh-ops 的 cordis 模式（ops_read_files / ops_grep / ops_bash
 #      替换官方 read/glob/grep/pwsh）与 `ops_discover_tools` 按需发现入口。
 #
-#    其余内容是对 DSH 0.2.2-rc.1 内置 cordis 预设的忠实拷贝，仅两处有意偏离：
-#      - tool-result-pruner 阈值收紧到 4096/2048/1024（原 8192/4096/1024），
+#    其余内容是对 DSH 内置 cordis 预设的忠实拷贝，仅两处有意偏离：
+#      - tool-result-pruner 阈值收紧到 4096/2048/1024（上游 8192/4096/1024），
 #        长会话里大输出更早被裁剪；
 #      - `skill-filesystem` 不再带 `customSkillDirs`（见上）。
+#
+# 0.2.6（2026-11-21 自动维护）同步上游两处变化：`persona` 的 prefix 补上
+# "You help the user customize DeepSeek Harness itself."，`tool-subagent-control`
+# 补上 `config.interrupt: false`。
 #
 # 0.2.4 起与 0.2.2-rc.1 对齐：`tool-subagent-control` 不再导出 `./list-agents`
 # 子路径（`list_agents` 已并入主包），故删掉 `tool-subagent-list-agents` 行 ——
@@ -35,7 +39,7 @@
       - id: persona
         name: '@deepseek-ai/dsh-persona'
         config:
-          prefix: You are a coding agent powered by the {{model}} model.
+          prefix: You are a coding agent powered by the {{model}} model. You help the user customize DeepSeek Harness itself.
       - id: agent-instructions
         name: '@deepseek-ai/dsh-agent-instructions'
         config:
@@ -110,6 +114,8 @@
         config:
           - id: tool-subagent-control
             name: '@deepseek-ai/dsh-tool-subagent-control'
+            config:
+              interrupt: false
           - id: tool-subagent
             name: '@deepseek-ai/dsh-tool-subagent'
             config:
