@@ -20,6 +20,10 @@
 # "You help the user customize DeepSeek Harness itself."，`tool-subagent-control`
 # 补上 `config.interrupt: false`。
 #
+# 0.2.7（2026-12-19 自动维护）同步上游两处变化：`tool-fs` 不再带
+# `config.applyPatch: false`（上游已移除该键）；`tool-skill` 补上
+# `config.excludedSkills: [official-plugins, personalized-pages]`。
+#
 # 0.2.4 起与 0.2.2-rc.1 对齐：`tool-subagent-control` 不再导出 `./list-agents`
 # 子路径（`list_agents` 已并入主包），故删掉 `tool-subagent-list-agents` 行 ——
 # 否则该行 import 直接失败，整个预设加载不出来；`modelSelectionSettings` 已更名为
@@ -54,8 +58,6 @@
         disabled: !!js process.platform !== 'win32'
       - id: tool-fs
         name: '@deepseek-ai/dsh-tool-fs'
-        config:
-          applyPatch: false
       - id: tool-fs-search
         name: '@deepseek-ai/dsh-tool-fs-search'
         config:
@@ -151,6 +153,10 @@
         name: '@deepseek-ai/dsh-skill-filesystem'
       - id: tool-skill
         name: '@deepseek-ai/dsh-tool-skill'
+        config:
+          excludedSkills:
+            - official-plugins
+            - personalized-pages
       - id: present
         name: '@deepseek-ai/dsh-tool-present'
       - id: tool-plugin-manager

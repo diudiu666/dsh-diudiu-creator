@@ -4,6 +4,18 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.7] — 2026-12-19
+
+### Changed
+
+- **自动维护：同步 DSH 上游 `cordis` 预设的两处漂移。**
+  - `tool-fs` 移除上游已删除的 `config.applyPatch: false`；
+  - `tool-skill` 补上上游新增的 `config.excludedSkills`
+    （`["official-plugins", "personalized-pages"]`）。
+- 有意偏离保持不变：`tool-result-pruner` 阈值仍为 `4096 / 2048 / 1024`；
+  `skill-filesystem` 仍不带 `customSkillDirs`（技能根回落到默认目录）。
+- `test/patch.test.js` 更新 `tool-fs` / `tool-skill` 行的回归断言，并同步版本断言。
+
 ## [0.2.6] — 2026-11-21
 
 ### Changed
