@@ -10,6 +10,5 @@ node_modules/
 Thumbs.db
 *.log
 
-# 本机维护/发布流程（不入库）
-maintenance/
+# 本机发布脚本（维护工具在 maintenance/，其运行态数据由 maintenance/.gitignore 排除）
 scripts/release.mjs

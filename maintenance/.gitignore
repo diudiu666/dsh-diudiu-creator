@@ -1,0 +1,9 @@
+# 维护工具的运行态 / 私有数据（入库的是模板源码，不是这些）
+log/
+weeks/
+deepseek-api-key.txt
+npm-token.json
+weekly-session.txt
+repo.txt
+lessons.json
+*.tmp

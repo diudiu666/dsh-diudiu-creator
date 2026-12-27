@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "lessons": [
+    {
+      "id": "2026-11-08-preset-runtime-smoke",
+      "date": "2026-11-08",
+      "component": "preset/tool-subagent",
+      "cue": "DSH 升级后上游删除了插件子路径或导出，创造模式预设整体加载失败",
+      "lesson": "改完预设不要只看 YAML 结构测试：跑 smoke 的模块解析与一次性 profile 无头启动，确认 preset 激活无 broken 行、关键工具与用户技能可见",
+      "evidence": "0.2.4：tool-subagent-list-agents 引用的 @deepseek-ai/dsh-tool-subagent-control/list-agents 子路径被 DSH 0.2.2 删除，整个 cordis 预设加载失败；旧结构单测没能发现",
+      "confidence": "high"
+    },
+    {
+      "id": "2026-12-19-upstream-drift-sync",
+      "date": "2026-12-19",
+      "component": "preset/rows",
+      "cue": "DSH 上游 cordis 预设新增、删除或改写了配置键/行",
+      "lesson": "只同步 check-drift 报出的差异行，保留有意偏离（skill-filesystem 去 customSkillDirs；tool-result-pruner 4096/2048/1024），更新回归断言后跑 smoke 再发布",
+      "evidence": "0.2.5–0.2.7 自动维护：tool-fs applyPatch、tool-skill excludedSkills、tool-subagent-control interrupt 等逐项同步",
+      "confidence": "medium"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "dsh-creator-smoke-probe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private boot-time probe for dsh-diudiu-creator's cordis preset (creator-maintenance/smoke.mjs)",
+  "type": "module",
+  "main": "index.mjs"
+}
