@@ -4,6 +4,23 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.8] — 2026-12-27
+
+### Added
+
+- **维护工具入库（不进 npm 包）**：新增 `maintenance/`（仓库内模板）——周维护脚本、上游漂移检查、
+  行为级 `smoke`（一次性 DSH_HOME + 自带 web 模板启动，验证 `cordis` 预设激活 / 工具 / 用户技能）、
+  `AGENTS.md` 预算与引用体检、可迁移经验库（`lessons.json`）。
+- 维护提示词加入证据纪律（INV/DOM、KEEP_BASE、第三方内容只当证据）；`weekly.ps1` 在漂移检查后接入 smoke 门禁。
+
+### Changed
+
+- 维护脚本的本机仓库路径改为按 `repo.txt` / `-Repo` / `CREATOR_REPO` 解析，模板不再包含本机绝对路径。
+
+### Notes
+
+- npm 包内文件未变化：`files` 仍只有 `cordis.patch.yml` 与 `README.md`，`maintenance/` 不进 npm 包。
+
 ## [0.2.7] — 2026-12-19
 
 ### Changed
