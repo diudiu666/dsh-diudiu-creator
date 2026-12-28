@@ -97,12 +97,13 @@ npm 页面：<https://www.npmjs.com/package/dsh-diudiu-creator>
 
 ## 兼容性
 
-- `engines.dsh: >=0.2.1-rc.1 <0.3.0`：预设里用到的 `dsh-time-context`、`dsh-tool-schedule`、`dsh-plugin-market/tools` 都在 0.2.1 里；低于这个版本的 DSH 会拒绝安装（`incompatible-version`）。
-- 预设正文是 **DSH 0.2.1-rc.5 内置 cordis 预设**的快照，仅两处有意偏离：
-  - `tool-result-pruner` 阈值收紧到 `4096 / 2048 / 1024`（上游 `8192 / 4096 / 1024`），长会话里大工具输出更早被裁剪；
-  - `tool-subagent` / `tool-subagent-fork` 显式保留 `backgroundMode: continuable`（上游省略、靠默认值）。
+- 本版本（0.2.9）的预设正文是 **DSH 0.4.0-rc.1 内置 cordis 预设**的快照，`dsh.engines.dsh` 声明 `>=0.4.0-rc.1 <0.5.0`。旧版 DSH 请使用与它对应的旧版本（例如 0.3.0-rc.4 用 0.2.8）。
+- 仅两处有意偏离：
+  - `skill-filesystem` 不再带 `customSkillDirs`（技能根回落到项目技能根与 `~/.dsh/skills`）；
+  - `tool-result-pruner` 阈值收紧到 `4096 / 2048 / 1024`（上游 `8192 / 4096 / 1024`），长会话里大工具输出更早被裁剪。
 - 平台条件行用 `!!js` 保留，**不写死平台**：`tool-bash` 在 Windows 上禁用、`tool-pwsh` 在非 Windows 上禁用；`tool-plugin-manager` / `tool-plugin-market` 在没有 `profileContext` 时禁用。
-- 上游 cordis 预设如果新增/删改行，本预设**不会自动跟随**——它是快照。升级前请对比 `dsh-web-app/presets/cordis.patch.yml`（在 `app.asar` 内，或 `dsh --dump-default-config` 输出）。
+- **注意：DSH 的预设补丁只能按 id 整份替换 `config`，没有“继承上游 plugins”的机制**——上游 cordis 预设一旦增删/改组插件行，本包必须跟着发布新版本，否则旧快照会挂载失败（例如 DSH 0.4.0-rc.1 移除 `workflow-ptc` / `tool-workflow` / `delegation` 组时，旧版会报 `agent-preset/invalid: workflow-ptc (...): never started`）。
+  升级 DSH 前后先运行仓库 `maintenance/` 里的 `check-drift.mjs` 与 `smoke.mjs`（见 `maintenance/README.md`）。
 - 提示：DSH 的配置装载器支持 YAML 锚点/别名，但**不支持**合并键 `<<`，不要用 `<<: *x` 复用配置。
 
 ## 卸载
@@ -111,7 +112,7 @@ npm 页面：<https://www.npmjs.com/package/dsh-diudiu-creator>
 dsh plugin --profile desktop remove dsh-diudiu-creator
 ```
 
-然后重启 DSH。已经用「创造模式」跑过的会话不受影响（它们的预设树已固化），只是新会话里不再出现这个选项，内置 `cordis` 预设恢复成原样（技能根仍然是坏的）。
+然后重启 DSH。已经用「创造模式」跑过的会话不受影响（它们的预设树已固化），只是新会话里不再出现这个选项，内置 `cordis` 预设恢复成原样。
 
 ## 开发
 
@@ -121,7 +122,7 @@ npm test           # 解析 patch、校验预设身份/行结构/裁剪阈值
 npm run pack:check # 校验 npm pack 产物只含 patch + README
 ```
 
-发布由维护者在本地用 npm 账号执行（发布脚本与维护自动化不在本仓库，见 `CHANGELOG` 0.2.3）。
+发布由维护者在本地用 npm 账号执行；维护工具（`check-drift.mjs`、`smoke.mjs`、周维护与发布脚本）在仓库的 `maintenance/` 目录，见 `maintenance/README.md`。
 
 真实装载验证（不需要桌面端，用隔离的 DSH_HOME）：
 

@@ -4,6 +4,21 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.9] — 2026-12-28
+
+### Fixed
+
+- **对齐 DSH 0.4.0-rc.1 的 `cordis` 预设，修复新建会话 `agent-preset/invalid: workflow-ptc (...): never started`。**
+  - 移除已不存在的 `workflow-ptc`、`tool-workflow` 行与 `workflowEngine` 隔离；删除 `delegation` 组（`tool-subagent-control` / `tool-subagent` / `tool-subagent-fork` 提升到顶层）。
+  - 同步上游新增的 `progress-updates` 行。
+- `dsh.engines.dsh` 更新为 `>=0.4.0-rc.1 <0.5.0`：本快照对应 0.4.0-rc.1，0.3.x 请使用 0.2.8。
+- 回归测试按 0.4.0-rc.1 的行/组结构更新。
+
+### Notes
+
+- DSH 的预设补丁只能按 id 整份替换 `config`，没有继承上游 plugins 的机制；上游 cordis 预设增删/改组插件行后，本包必须同步发布新版本。
+  升级 DSH 前后请先运行仓库 `maintenance/` 里的 `check-drift.mjs` 与 `smoke.mjs`。
+
 ## [0.2.8] — 2026-12-27
 
 ### Added

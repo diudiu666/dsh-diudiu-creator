@@ -34,8 +34,8 @@ const preset = override?.config;
 test("the package declares the patch as its bundle layer", () => {
 	assert.equal(pkg.dsh?.bundle?.patch, "./cordis.patch.yml");
 	assert.ok(pkg.files?.includes("cordis.patch.yml"), "files must ship the patch");
-	assert.equal(pkg.version, "0.2.8");
-	assert.equal(pkg.dsh?.engines?.dsh, ">=0.2.1-rc.1 <0.3.0");
+	assert.equal(pkg.version, "0.2.9");
+	assert.equal(pkg.dsh?.engines?.dsh, ">=0.4.0-rc.1 <0.5.0");
 });
 
 test("the patch rewrites the shipped cordis row in place", () => {
@@ -78,6 +78,7 @@ test("the preset tracks the shipped cordis rows it has to keep in sync", () => {
 	const ids = preset.plugins.map((p) => p.id);
 	for (const id of [
 		"persona",
+		"progress-updates",
 		"agent-instructions",
 		"time-context",
 		"tool-fs",
@@ -90,6 +91,9 @@ test("the preset tracks the shipped cordis rows it has to keep in sync", () => {
 		"present",
 		"tool-plugin-manager",
 		"tool-plugin-market",
+		"tool-subagent-control",
+		"tool-subagent",
+		"tool-subagent-fork",
 	]) {
 		assert.ok(ids.includes(id), `expected row ${id}`);
 	}
@@ -114,8 +118,7 @@ test("the preset tracks the shipped cordis rows it has to keep in sync", () => {
 		"You are a coding agent powered by the {{model}} model. You help the user customize DeepSeek Harness itself.",
 		"persona must mirror the shipped prefix",
 	);
-	const delegationRow = preset.plugins.find((p) => p.id === "delegation");
-	const controlRow = delegationRow?.config?.find((p) => p.id === "tool-subagent-control");
+	const controlRow = preset.plugins.find((p) => p.id === "tool-subagent-control");
 	assert.deepEqual(
 		controlRow?.config,
 		{ interrupt: false },
@@ -123,24 +126,32 @@ test("the preset tracks the shipped cordis rows it has to keep in sync", () => {
 	);
 
 	const groups = preset.plugins.filter((p) => p.group === true).map((p) => p.id);
-	assert.deepEqual(groups.sort(), ["compaction", "delegation", "planning"]);
+	assert.deepEqual(groups.sort(), ["compaction", "planning"]);
 });
 
 test("presets this project no longer ships stay gone", () => {
-	const ids = preset.plugins.map((p) => p.id);
-	for (const id of ["tool-subagent-codex", "tool-subagent-claude-code", "tool-ralph"]) {
-		assert.ok(!ids.includes(id), `row ${id} was removed upstream; do not reintroduce it`);
+	const rows = [];
+	const walk = (list) => {
+		for (const row of list) {
+			rows.push(row);
+			if (row.group === true && Array.isArray(row.config)) walk(row.config);
+		}
+	};
+	walk(preset.plugins);
+	for (const id of [
+		"tool-subagent-codex",
+		"tool-subagent-claude-code",
+		"tool-ralph",
+		"workflow-ptc",
+		"tool-workflow",
+		"tool-subagent-list-agents",
+	]) {
+		assert.ok(!rows.some((p) => p.id === id), `row ${id} was removed upstream; do not reintroduce it`);
 	}
-	// 0.2.2 folds `list_agents` into dsh-tool-subagent-control and drops the
-	// `./list-agents` export, so a row naming that subpath fails to import and
-	// takes the whole preset down. It lives in the delegation group.
-	for (const group of preset.plugins.filter((p) => p.group === true)) {
-		const childIds = group.config.map((p) => p.id);
-		assert.ok(
-			!childIds.includes("tool-subagent-list-agents"),
-			"tool-subagent-list-agents targets a removed subpath export; list_agents now ships inside tool-subagent-control",
-		);
-	}
+	assert.ok(
+		!JSON.stringify(preset).includes("workflowEngine"),
+		"workflowEngine isolation was removed with the workflow engine",
+	);
 });
 
 test("the subagent rows use the 0.2.2 config keys", () => {
@@ -148,8 +159,7 @@ test("the subagent rows use the 0.2.2 config keys", () => {
 	// modelSelection, modelDiscovery, agentOptions. `modelSelectionSettings` was
 	// renamed and `backgroundMode` no longer exists, so passing either silently
 	// loses the subagent model picker.
-	const delegation = preset.plugins.find((p) => p.id === "delegation");
-	const rows = new Map(delegation.config.map((p) => [p.id, p]));
+	const rows = new Map(preset.plugins.map((p) => [p.id, p]));
 	for (const id of ["tool-subagent", "tool-subagent-fork"]) {
 		const config = rows.get(id)?.config ?? {};
 		assert.equal(config.modelSelectionSettings, undefined, `${id}: modelSelectionSettings is the old key`);
